@@ -3,21 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Session, User } from '@supabase/supabase-js';
-// Fallback useCart hook to avoid import errors when the context module isn't present.
-// This returns an empty cart by default. Replace with the real import when available.
-const useCart = (): { cart: any[] } => ({ cart: [] });
+import { User } from '@supabase/supabase-js';
 
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
-  const { cart } = useCart();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => {
+    supabase.auth.getUser().then(({ data }) => {
       setUser(data.user);
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event: any, session: Session | null) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
 
@@ -45,32 +41,13 @@ export default function Navbar() {
           {user ? (
             <>
               <span className="text-sm text-gray-600 hidden md:block">{user.email}</span>
-              <button 
-                onClick={handleSignOut} 
-                className="px-4 py-2 text-sm border rounded-2xl hover:bg-gray-50"
-              >
-                Sign Out
-              </button>
+              <button onClick={handleSignOut} className="px-4 py-2 text-sm border rounded-2xl hover:bg-gray-50">Sign Out</button>
             </>
           ) : (
-            <Link 
-              href="/auth" 
-              className="px-5 py-2 bg-black text-white rounded-2xl text-sm"
-            >
-              Sign In
-            </Link>
+            <Link href="/auth" className="px-5 py-2 bg-black text-white rounded-2xl text-sm">Sign In</Link>
           )}
 
-          {/* Cart with count */}
-          <Link href="/cart" className="relative flex items-center px-3 py-2 text-sm border rounded-2xl hover:bg-gray-50">
-            🛒 Cart
-            {cart.length > 0 && (
-              <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-xs px-1.5 py-0.5 rounded-full">
-                {cart.length}
-              </span>
-            )}
-          </Link>
-
+          <Link href="/cart" className="px-3 py-2 text-sm border rounded-2xl hover:bg-gray-50">🛒 Cart</Link>
           <Link href="/subscriptions" className="px-4 py-2 text-sm border rounded-2xl">Plans</Link>
           <Link href="/messages" className="px-4 py-2 text-sm border rounded-2xl">Messages</Link>
           <Link href="/dashboard" className="px-4 py-2 text-sm border rounded-2xl">Dashboard</Link>
